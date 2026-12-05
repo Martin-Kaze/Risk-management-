@@ -9,7 +9,6 @@ public class Organization {
     private String id;
 
     private String name;
-    private String apiKey;
     private int reviewThreshold;
     private int blockThreshold;
 
@@ -22,10 +21,6 @@ public class Organization {
 
     public String getName() {
         return name;
-    }
-
-    public String getApiKey() {
-        return apiKey;
     }
 
     public int getReviewThreshold() {

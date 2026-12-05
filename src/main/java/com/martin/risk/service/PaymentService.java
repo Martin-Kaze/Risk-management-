@@ -3,6 +3,8 @@ package com.martin.risk.service;
 import com.martin.risk.api.PaymentRequest;
 import com.martin.risk.api.PaymentResponse;
 import com.martin.risk.api.PaymentView;
+import com.martin.risk.data.ApiKey;
+import com.martin.risk.data.ApiKeyRepository;
 import com.martin.risk.data.Organization;
 import com.martin.risk.data.OrganizationRepository;
 import com.martin.risk.data.PaymentRecord;
@@ -12,13 +14,15 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class PaymentService {
+    private final ApiKeyRepository apiKeys;
     private final OrganizationRepository organizations;
     private final PaymentRecordRepository payments;
     private final ClientContextService contextService;
     private final CurrencyConverter converter;
     private final RiskEngine riskEngine;
 
-    public PaymentService(OrganizationRepository organization, PaymentRecordRepository payments, ClientContextService contextService, CurrencyConverter converter, RiskEngine riskEngine) {
+    public PaymentService(ApiKeyRepository apiKeys, OrganizationRepository organization, PaymentRecordRepository payments, ClientContextService contextService, CurrencyConverter converter, RiskEngine riskEngine) {
+        this.apiKeys = apiKeys;
         this.organizations = organization;
         this.payments = payments;
         this.contextService = contextService;
@@ -27,7 +31,8 @@ public class PaymentService {
     }
 
     public PaymentResponse evaluate (String apiKey, PaymentRequest request){
-        Organization org = authenticate(apiKey);
+        ApiKey key = authenticate(apiKey);
+        Organization org = organizations.findById(key.getOrganizationId()).orElseThrow(UnauthorizedException::new);
         Payment payment = new Payment(request.clientId(), converter.toEur(request.amount(), request.currency()),
                                 request.recipientId(), request.country(), request.timestamp());
 
@@ -43,18 +48,18 @@ public class PaymentService {
     }
 
     public PaymentView get(String apiKey, Long id) {
-        Organization org = authenticate(apiKey);
-        return payments.findByIdAndOrganizationId(id, org.getId())
+        ApiKey key = authenticate(apiKey);
+        return payments.findByIdAndOrganizationId(id, key.getOrganizationId())
                 .map(PaymentView::from)
                 .orElseThrow(NotFoundException::new);
     }
 
 
-    private Organization authenticate( String apiKey){
-        if (apiKey == null){
+    private ApiKey authenticate(String apiKey) {
+        if (apiKey == null) {
             throw new UnauthorizedException();
         }
-        return organizations.findByApiKey(apiKey).orElseThrow(UnauthorizedException::new);
+        return apiKeys.findById(apiKey).orElseThrow(UnauthorizedException::new);
     }
 
 

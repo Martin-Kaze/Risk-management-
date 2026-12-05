@@ -2,9 +2,17 @@
 -- API keys are demo values only, not real secrets.
 
 -- Two organizations (tenants), each with its own thresholds
-INSERT INTO organization (id, name, api_key, review_threshold, block_threshold) VALUES
-  ('ORG_A', 'Shop A', 'demo-key-a', 40, 70),
-  ('ORG_B', 'Shop B', 'demo-key-b', 25, 40);
+INSERT INTO organization (id, name, review_threshold, block_threshold) VALUES
+  ('ORG_A', 'Shop A', 40, 70),
+  ('ORG_B', 'Shop B', 25, 40);
+
+-- API keys: each key belongs to one organization and has a role.
+-- ADMIN = organization's risk manager, INTEGRATION = shop backend that only sends payments.
+INSERT INTO api_key (api_key, organization_id, role) VALUES
+  ('demo-key-a',   'ORG_A', 'ADMIN'),
+  ('integr-key-a', 'ORG_A', 'INTEGRATION'),
+  ('demo-key-b',   'ORG_B', 'ADMIN'),
+  ('integr-key-b', 'ORG_B', 'INTEGRATION');
 
 -- ORG_A / client C1: 10 payments of 40 EUR, always to R-12 (scenario 1: normal payment)
 INSERT INTO payment_record (organization_id, client_id, recipient_id, country, amount_eur, timestamp, decision, score) VALUES

@@ -1,5 +1,6 @@
 package com.martin.risk.api;
 
+import com.martin.risk.service.ForbiddenException;
 import com.martin.risk.service.NotFoundException;
 import com.martin.risk.service.UnauthorizedException;
 import org.springframework.http.HttpStatus;
@@ -26,6 +27,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<Map<String, String>> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "INVALID_API_KEY"));
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<Map<String, String>> forbidden() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "FORBIDDEN"));
     }
 
     @ExceptionHandler(NotFoundException.class)
