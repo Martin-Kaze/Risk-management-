@@ -1,0 +1,29 @@
+# Start: docker compose up --build
+# Configuration comes from environment variables (.env file, see .env.example).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${DB_NAME:-riskdb}
+      POSTGRES_USER: ${DB_USER:-risk}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-risk}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Spring Boot reads these env vars instead of the application.properties values
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME:-riskdb}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-risk}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-risk}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: create
+      SPRING_SQL_INIT_MODE: always
+      SPRING_H2_CONSOLE_ENABLED: "false"
+    ports:
+      - "${APP_PORT:-8080}:8080"
