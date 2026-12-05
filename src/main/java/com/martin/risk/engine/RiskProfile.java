@@ -8,7 +8,8 @@ public record RiskProfile(Map<RuleNr, Integer> points, int reviewThreshold, int 
             RuleNr.R1_AMOUNT_SPIKE, 30,
             RuleNr.R2_NEW_RECIPIENT, 25,
             RuleNr.R3_MULTI_COUNTRY, 40,
-            RuleNr.R4_NIGHT_LARGE, 15
+            RuleNr.R4_NIGHT_LARGE, 15,
+            RuleNr.R5_HIGH_RISK_COUNTRY, 20
     );
 
     public RiskProfile {
