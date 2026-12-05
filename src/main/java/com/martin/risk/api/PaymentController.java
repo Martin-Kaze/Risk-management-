@@ -28,4 +28,12 @@ public class PaymentController {
         return service.get(apiKey, id);
     }
 
+    @PostMapping("/{id}/review")
+    public PaymentView review(
+            @RequestHeader(value = "X-API-Key", required = false) String apiKey,
+            @PathVariable Long id,
+            @Valid @RequestBody ReviewRequest request) {
+        return service.review(apiKey, id, request);
+    }
+
 }

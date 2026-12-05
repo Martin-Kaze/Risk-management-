@@ -30,4 +30,9 @@ public class Organization {
     public int getBlockThreshold() {
         return blockThreshold;
     }
+
+    public void changeThresholds(int reviewThreshold, int blockThreshold) {
+        this.reviewThreshold = reviewThreshold;
+        this.blockThreshold = blockThreshold;
+    }
 }

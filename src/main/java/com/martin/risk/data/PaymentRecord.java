@@ -26,6 +26,10 @@ public class PaymentRecord {
     @Enumerated(EnumType.STRING)
     private Decision decision;
 
+    // final decision of the organization's ADMIN for a REVIEW payment (null = not reviewed yet)
+    @Enumerated(EnumType.STRING)
+    private Decision reviewDecision;
+
     protected PaymentRecord() {
     }
 
@@ -74,5 +78,13 @@ public class PaymentRecord {
 
     public Decision getDecision() {
         return decision;
+    }
+
+    public Decision getReviewDecision() {
+        return reviewDecision;
+    }
+
+    public void review(Decision reviewDecision) {
+        this.reviewDecision = reviewDecision;
     }
 }

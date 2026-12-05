@@ -24,6 +24,11 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of("error", "INVALID_PAYMENT", "reason", reason));
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> invalidRequest(IllegalArgumentException e) {
+        return ResponseEntity.badRequest().body(Map.of("error", "INVALID_REQUEST", "reason", e.getMessage()));
+    }
+
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<Map<String, String>> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "INVALID_API_KEY"));
